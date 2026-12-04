@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INFINITY RUNNER: RACE TIME</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070b18;color:white;font-family:Arial,sans-serif;overflow:hidden}
+button{cursor:pointer;border:0;color:white;font-weight:900;letter-spacing:1px}
+#app{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 20%,#172c55,#070b18 70%)}
+.screen{width:min(1100px,96vw);height:min(720px,94vh);position:relative;overflow:hidden;border:1px solid #284d83;border-radius:18px;background:#0b1427;box-shadow:0 0 45px #006eff33}
+.hidden{display:none!important}
+#intro{display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(130deg,#071a40,#10102a,#350b23)}
+.introline{height:4px;width:0;background:linear-gradient(90deg,#078bff,#ff263f);animation:line 2s forwards}
+@keyframes line{to{width:80%}}
+.introtitle{font-size:clamp(30px,7vw,76px);font-weight:1000;font-style:italic;text-align:center;text-shadow:0 0 25px #168bff;animation:appear 1.5s}
+@keyframes appear{from{opacity:0;transform:scale(.7) skew(-8deg)}to{opacity:1;transform:scale(1)}}
+.introcredit{position:absolute;right:22px;bottom:18px;color:#9db7df;font-size:13px}
+#menu{padding:30px;display:flex;flex-direction:column;background:linear-gradient(120deg,#081a3b,#10152d 55%,#300d24)}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:clamp(22px,4vw,43px);font-weight:1000;font-style:italic;line-height:.9}
+.logo span{color:#168bff;text-shadow:0 0 18px #168bff}
+.logo small{display:block;color:#ff344f;font-size:.42em;letter-spacing:5px;margin-top:8px}
+.profile{background:#14284a;padding:12px 17px;border-radius:12px;border:1px solid #31558b}
+.hero{flex:1;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.heroText{max-width:470px}
+.hero h1{font-size:clamp(30px,5vw,55px);margin:0 0 10px;font-style:italic}
+.hero p{color:#a9bad5;line-height:1.6}
+.heroCar{font-size:clamp(90px,18vw,190px);filter:drop-shadow(0 0 30px #168bff);transform:rotate(-8deg)}
+.buttons{display:flex;gap:12px;flex-wrap:wrap}
+.mainbtn{padding:16px 25px;border-radius:9px;background:linear-gradient(100deg,#087bff,#0750ca);box-shadow:0 5px 20px #087bff44}
+.altbtn{padding:15px 22px;border-radius:9px;background:#192b49;border:1px solid #35537e}
+.redbtn{background:linear-gradient(100deg,#ff2545,#bd1233)}
+.bottom{display:flex;justify-content:space-between;color:#6f8db9;font-size:11px;letter-spacing:2px}
+.panel{padding:25px;display:flex;flex-direction:column;gap:18px}
+.panelhead{display:flex;justify-content:space-between;align-items:center}
+.panel h2{font-size:28px;margin:0;font-style:italic}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:#142440;border:1px solid #29466d;border-radius:12px;padding:15px;text-align:left;min-height:95px}
+.tile:hover,.tile.selected{border-color:#168bff;background:#17365f}
+.tile b{display:block;font-size:16px;margin-bottom:8px}
+.tile span{font-size:12px;color:#9db3d3}
+.colors{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.color{height:54px;border-radius:10px;border:3px solid #ffffff22}
+.color.selected{outline:3px solid white;outline-offset:2px}
+#gameScreen{background:#070c16}
+#gameCanvas{width:100%;height:100%;display:block}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;gap:8px}
+.hudbox{background:#071324dd;border:1px solid #315078;border-radius:9px;padding:9px 12px;font-size:12px;min-width:90px}
+.hudbox b{font-size:18px;display:block;margin-top:3px}
+.bar{height:7px;background:#263751;border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:100%;background:#168bff}
+#nitroBar i{background:#ff334f}
+#pauseBtn{position:absolute;right:15px;bottom:15px;pointer-events:auto;background:#142b4c;padding:12px;border-radius:9px}
+#message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#030817dd}
+.modal{width:min(440px,90%);padding:28px;border:1px solid #2879d6;border-radius:16px;background:#101f3b;text-align:center;box-shadow:0 0 35px #087bff55}
+.modal h2{font-size:32px;margin:0 0 10px}
+.modal p{color:#a9bad5;line-height:1.5}
+#resultStats{display:flex;justify-content:space-around;margin:20px 0}
+#resultStats b{display:block;font-size:24px;color:#39a4ff}
+@media(max-width:650px){.screen{height:96vh}.grid{grid-template-columns:repeat(2,1fr)}#menu{padding:18px}.hero{flex-direction:column;justify-content:center;align-items:flex-start}.heroCar{position:absolute;right:20px;bottom:110px;opacity:.5}.colors{grid-template-columns:repeat(5,1fr)}.panel{padding:15px;overflow:auto}}
+</style>
+</head>
+<body>
+<div id="app">
+<section id="intro" class="screen">
+ <div class="introtitle">INFINITY<br><span style="color:#ff304e">RUNNER</span><div style="font-size:.35em;letter-spacing:8px;color:#fff">RACE TIME</div></div>
+ <div class="introline"></div>
+ <div class="introcredit">CREATED BY LUIZ G &amp; LUIS H</div>
+</section>
+
+<section id="menu" class="screen hidden">
+ <div class="topline">
+  <div class="logo"><span>INFINITY</span> RUNNER<small>RACE TIME</small></div>
+  <div class="profile">NÍVEL <b id="menuLevel">1</b><br><small id="menuExp">0 / 2000 EXP</small></div>
+ </div>
+ <div class="hero">
+  <div class="heroText">
+   <h1>YOUR ROAD.<br><span style="color:#ff304e">YOUR RULES.</span></h1>
+   <p>Uma estrada, milhares de possibilidades. Desvie do trânsito, use o nitro e alcance o final da corrida!</p>
+   <div class="buttons">
+    <button class="mainbtn" onclick="startGame()">▶ JOGAR</button>
+    <button class="altbtn" onclick="showPanel('garage')">GARAGEM</button>
+    <button class="altbtn" onclick="showPanel('levels')">NÍVEIS</button>
+   </div>
+  </div>
+  <div class="heroCar">🏎️</div>
+ </div>
+ <div class="buttons" style="margin-bottom:22px">
+  <button class="altbtn" onclick="showPanel('scenes')">CENÁRIOS</button>
+  <button class="altbtn" onclick="showPanel('how')">COMO JOGAR</button>
+ </div>
+ <div class="bottom"><span>RACE TIME EDITION</span><span>LUIZ G × LUIS H</span><span>V. 1.0</span></div>
+</section>
+
+<section id="garage" class="screen panel hidden">
+ <div class="panelhead"><h2>GARAGEM</h2><button class="altbtn" onclick="goMenu()">VOLTAR</button></div>
+ <p style="color:#9db3d3">Escolha a pintura do seu carro. São 15 cores disponíveis.</p>
+ <div style="text-align:center;font-size:100px" id="garageCar">🏎️</div>
+ <div class="colors" id="colorGrid"></div>
+ <p id="colorName" style="text-align:center;color:#9db3d3">Vermelho</p>
+ <button class="mainbtn" onclick="goMenu()">CONFIRMAR CARRO</button>
+</section>
+
+<section id="scenes" class="screen panel hidden">
+ <div class="panelhead"><h2>ESCOLHA O CENÁRIO</h2><button class="altbtn" onclick="goMenu()">VOLTAR</button></div>
+ <p style="color:#9db3d3">O cenário também pode ser sorteado automaticamente a cada corrida.</p>
+ <div class="grid" id="sceneGrid"></div>
+ <button class="mainbtn" onclick="goMenu()">CONFIRMAR</button>
+</section>
+
+<section id="levels" class="screen panel hidden">
+ <div class="panelhead"><h2>PROGRESSÃO</h2><button class="altbtn" onclick="goMenu()">VOLTAR</button></div>
+ <div style="font-size:54px;color:#168bff;font-weight:1000" id="levelBig">NÍVEL 1</div>
+ <div class="bar" style="height:14px"><i id="levelProgress"></i></div>
+ <p id="levelText" style="color:#a9bad5">0 / 2000 EXP</p>
+ <div class="grid" id="levelGrid"></div>
+</section>
+
+<section id="how" class="screen panel hidden">
+ <div class="panelhead"><h2>COMO JOGAR</h2><button class="altbtn" onclick="goMenu()">VOLTAR</button></div>
+ <div class="grid">
+  <div class="tile"><b>⬅️ ➡️</b><span>Use A/D ou as setas para mudar de faixa e desviar dos carros.</span></div>
+  <div class="tile"><b>⚡ NITRO</b><span>Segure SHIFT ou ESPAÇO para acelerar.</span></div>
+  <div class="tile"><b>🏁 ULTRAPASSAGENS</b><span>Passe perto de carros para ganhar 200 EXP.</span></div>
+  <div class="tile"><b>🔥 NITRO + ULTRAPASSAGEM</b><span>Passe perto usando nitro e ganhe 700 EXP.</span></div>
+  <div class="tile"><b>💥 COLISÕES</b><span>Impactos fortes podem causar uma explosão e encerrar a corrida.</span></div>
+  <div class="tile"><b>🏆 OBJETIVO</b><span>Chegue ao final da estrada. Cada corrida tem uma distância definida.</span></div>
+ </div>
+</section>
+
+<section id="gameScreen" class="screen hidden">
+ <canvas id="gameCanvas" width="900" height="650"></canvas>
+ <div class="hud">
+  <div class="hudbox">DISTÂNCIA<b id="distance">0 m</b></div>
+  <div class="hudbox">PONTUAÇÃO<b id="score">0</b></div>
+  <div class="hudbox">NÍVEL <b id="gameLevel">1</b><div class="bar"><i id="expBar"></i></div></div>
+  <div class="hudbox">NITRO<div class="bar" id="nitroBar"><i id="nitroFill"></i></div><b id="nitroText">100%</b></div>
+ </div>
+ <button id="pauseBtn" onclick="pauseGame()">Ⅱ PAUSAR</button>
+ <div id="message" class="hidden">
+  <div class="modal">
+   <h2 id="messageTitle">CORRIDA ENCERRADA</h2>
+   <p id="messageText"></p>
+   <div id="resultStats">
+    <div>DISTÂNCIA<b id="resultDistance">0</b></div>
+    <div>EXP GANHO<b id="resultExp">0</b></div>
+   </div>
+   <button class="mainbtn" onclick="startGame()">JOGAR NOVAMENTE</button>
+   <button class="altbtn" onclick="goMenu()" style="margin-top:10px">MENU PRINCIPAL</button>
+  </div>
+ </div>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const screens=['intro','menu','garage','scenes','levels','how','gameScreen'];
+function show(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+const colors=[
+ ['Vermelho','#ff263f'],['Azul elétrico','#087dff'],['Amarelo','#ffd329'],
+ ['Verde neon','#22e58a'],['Roxo','#a855f7'],['Laranja','#ff792e'],
+ ['Rosa','#ff65bc'],['Branco','#f2f5ff'],['Preto','#202938'],
+ ['Ciano','#20e5ed'],['Dourado','#d6a52c'],['Prata','#a9b8c9'],
+ ['Verde escuro','#16845c'],['Azul marinho','#233b85'],['Magenta','#e52b91']
+];
+const scenes=[
+ ['Deserto','🏜️','#c58a42'],['Cidade','🏙️','#697b91'],
+ ['Cidade futurística','🌃','#303c87'],['Fazenda','🌾','#54894b'],
+ ['Pista de corrida','🏁','#505b6b'],['Praia','🏖️','#3c9fbd']
+];
+let selectedColor=0,selectedScene=-1;
+let saved=JSON.parse(localStorage.getItem('infinitySave')||'{}');
+let totalExp=saved.exp||0;
+let level=Math.min(10,Math.floor(totalExp/2000)+1);
+function save(){localStorage.setItem('infinitySave',JSON.stringify({exp:totalExp,color:selectedColor}))}
+function updateProfile(){
+ level=Math.min(10,Math.floor(totalExp/2000)+1);
+ let current=level===10?2000:totalExp%2000;
+ $('menuLevel').textContent=level;$('menuExp').textContent=level===10?'NÍVEL MÁXIMO':`${current} / 2000 EXP`;
+ $('levelBig').textContent='NÍVEL '+level;
+ $('levelText').textContent=level===10?'NÍVEL MÁXIMO ALCANÇADO':`${current} / 2000 EXP`;
+ $('levelProgress').style.width=(level===10?100:current/20)+'%';
+ $('gameLevel').textContent=level;$('expBar').style.width=(level===10?100:(totalExp%2000)/20)+'%';
+ $('levelGrid').innerHTML=Array.from({length:10},(_,i)=>`<div class="tile"><b>NÍVEL ${i+1} ${level>=i+1?'✓':''}</b><span>${i===9?'Nível máximo':'Meta: '+((i+1)*2000)+' EXP'}</span></div>`).join('');
+}
+function makeGarage(){
+ $('colorGrid').innerHTML=colors.map((c,i)=>`<button class="color ${i===selectedColor?'selected':''}" style="background:${c[1]}" title="${c[0]}" onclick="chooseColor(${i})"></button>`).join('');
+ $('colorName').textContent=colors[selectedColor][0];
+}
+function chooseColor(i){selectedColor=i;makeGarage();save()}
+function makeScenes(){
+ $('sceneGrid').innerHTML=scenes.map((s,i)=>`<button class="tile ${selectedScene===i?'selected':''}" onclick="chooseScene(${i})"><b>${s[1]} ${s[0]}</b><span>${selectedScene===i?'Selecionado':'Selecionar cenário'}</span></button>`).join('');
+}
+function chooseScene(i){selectedScene=i;makeScenes()}
+function showPanel(id){show(id);if(id==='garage')makeGarage();if(id==='scenes')makeScenes();if(id==='levels')updateProfile()}
+function goMenu(){show('menu');updateProfile();save()}
+setTimeout(()=>{show('menu');updateProfile()},3200);
+
+const canvas=$('gameCanvas'),ctx=canvas.getContext('2d');
+const W=900,H=650,lanes=[330,450,570];
+let game=null,keys={},lastTime=0,raf=0;
+window.addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
+ keys[e.key.toLowerCase()]=true;
+ if(e.key==='Escape'&&game?.active)pauseGame();
+});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function rand(a,b){return Math.random()*(b-a)+a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function startGame(){
+ $('message').classList.add('hidden');show('gameScreen');
+ let scene=selectedScene<0?Math.floor(Math.random()*scenes.length):selectedScene;
+ game={
+  active:true,paused:false,scene,sceneY:0,distance:0,score:0,runExp:0,
+  speed:270,nitro:100,player:{x:450,y:535,vx:0,health:100},
+  cars:[],particles:[],spawn:0,finish:6500,near:new Set(),shake:0
+ };
+ for(let i=0;i<5;i++)spawnCar(-100-i*155);
+ updateProfile();lastTime=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function spawnCar(y=-100){
+ let lane=pick(lanes),type=Math.random()<.23?'truck':'car';
+ game.cars.push({x:lane,y,w:type==='truck'?58:48,h:type==='truck'?105:82,
+  lane,type,color:pick(['#e83d52','#e9b83b','#44a7ed','#d6dce8','#6bd18c','#b47cf0']),
+  speed:rand(90,185),passed:false,id:Math.random()});
+}
+function addExp(amount){
+ if(level>=10)return;
+ let before=level;totalExp=Math.min(20000,totalExp+amount);game.runExp+=amount;
+ updateProfile();save();
+ if(level>before)toast('NÍVEL '+level+' ALCANÇADO!');
+}
+let toastTimer=0,toastText='';
+function toast(t){toastText=t;toastTimer=1.3}
+function loop(now){
+ if(!game||!game.active)return;
+ let dt=Math.min((now-lastTime)/1000,.04);lastTime=now;
+ if(!game.paused){update(dt);draw()}
+ raf=requestAnimationFrame(loop);
+}
+function update(dt){
+ let g=game,p=g.player;
+ let nitro=(keys['shift']||keys[' '])&&g.nitro>0;
+ let target=nitro?440:270;
+ if(nitro)g.nitro=Math.max(0,g.nitro-34*dt);
+ else g.nitro=Math.min(100,g.nitro+17*dt);
+ g.speed+=(target-g.speed)*dt*2;
+ let move=(keys['arrowright']||keys['d']?1:0)-(keys['arrowleft']||keys['a']?1:0);
+ p.vx+=move*1250*dt;p.vx*=Math.pow(.001,dt);
+ p.x+=p.vx*dt;p.x=Math.max(260,Math.min(640,p.x));
+ if(Math.abs(move)>.1&&Math.random()<.4)g.particles.push({x:p.x,y:p.y+25,vx:rand(-20,20),vy:rand(30,90),life:.35,color:'#d9e5f4'});
+ g.distance+=g.speed*dt/12;
+ g.sceneY+=g.speed*dt;
+ g.spawn-=dt;
+ if(g.spawn<=0){spawnCar(-120);g.spawn=rand(.7,1.25)*(nitro?.8:1)}
+ for(let c of g.cars){
+  // Trânsito com pequenos ajustes de faixa para evitar outros veículos
+  let desired=c.lane;
+  for(let other of g.cars){
+   if(other!==c&&Math.abs(other.y-c.y)<125&&Math.abs(other.x-c.x)<65){
+    let alternatives=lanes.filter(x=>Math.abs(x-c.lane)>1);
+    if(alternatives.length)desired=pick(alternatives);
+   }
+  }
+  c.x+=(desired-c.x)*dt*.7;
+  c.y+=(g.speed-c.speed)*dt;
+  if(!c.passed&&c.y>p.y+30){
+   c.passed=true;
+   let gap=Math.abs(c.x-p.x);
+   if(gap<76){
+    let bonus=nitro?700:200;addExp(bonus);g.score+=bonus;
+    toast(nitro?'+700 EXP • NITRO!':'+200 EXP • ULTRAPASSAGEM');
+   }
+  }
+  let dx=Math.abs(c.x-p.x),dy=Math.abs(c.y-p.y);
+  if(dx<(c.w+42)/2-7&&dy<(c.h+64)/2-8){
+   let impact=Math.abs(g.speed-c.speed);
+   if(impact>125||nitro){
+    explode(p.x,p.y);g.shake=18;endGame('COLISÃO FORTE!','Seu carro sofreu um impacto muito forte.');
+    return;
+   }else{
+    p.health-=35;g.shake=8;c.y+=80;
+    if(p.health<=0){explode(p.x,p.y);endGame('CARRO DESTRUÍDO','Você não conseguiu continuar.');return}
+    p.x+=p.x<c.x?-35:35;
+   }
+  }
+ }
+ g.cars=g.cars.filter(c=>c.y<H+140);
+ for(let a of g.particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt}
+ g.particles=g.particles.filter(a=>a.life>0);
+ g.shake=Math.max(0,g.shake-40*dt);
+ $('distance').textContent=Math.floor(g.distance)+' m';
+ $('score').textContent=g.score;
+ $('nitroFill').style.width=g.nitro+'%';$('nitroText').textContent=Math.floor(g.nitro)+'%';
+ if(g.distance>=g.finish)endGame('CORRIDA CONCLUÍDA!','Você chegou ao final da estrada!');
+ if(toastTimer>0)toastTimer-=dt;
+}
+function explode(x,y){
+ for(let i=0;i<55;i++){let a=rand(0,Math.PI*2),s=rand(70,330);game.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.4,1),color:pick(['#ff3b26','#ffb52e','#ffec82','#e5e8ef'])})}
+}
+function endGame(title,desc){
+ game.active=false;
+ $('messageTitle').textContent=title;$('messageText').textContent=desc;
+ $('resultDistance').textContent=Math.floor(game.distance)+' m';
+ $('resultExp').textContent=game.runExp;
+ $('message').classList.remove('hidden');
+}
+function pauseGame(){
+ if(!game?.active)return;
+ game.paused=!game.paused;
+ $('message').classList.toggle('hidden',!game.paused);
+ $('messageTitle').textContent='JOGO PAUSADO';
+ $('messageText').textContent='Sua corrida está pausada.';
+ $('resultStats').classList.add('hidden');
+ $('message').querySelector('.mainbtn').textContent='CONTINUAR';
+ $('message').querySelector('.mainbtn').onclick=()=>{
+  game.paused=false;$('message').classList.add('hidden');
+  $('resultStats').classList.remove('hidden');
+  $('message').querySelector('.mainbtn').textContent='JOGAR NOVAMENTE';
+  $('message').querySelector('.mainbtn').onclick=()=>startGame();
+ };
+}
+function rounded(x,y,w,h,r,color){
+ ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+}
+function drawCar(x,y,color,player=false,truck=false){
+ let w=truck?58:48,h=truck?105:82;
+ ctx.save();ctx.translate(x,y);
+ // sombra
+ rounded(-w/2+4,-h/2+6,w,h,10,'#0008');
+ rounded(-w/2,-h/2,w,h,10,color);
+ rounded(-w*.34,-h*.23,w*.68,h*.27,7,player?'#bfe8ff':'#b7d9ed');
+ rounded(-w*.34,h*.10,w*.68,h*.25,6,'#142c43');
+ rounded(-w*.43,-h*.38,w*.18,9,3,'#fff3c0');
+ rounded(w*.25,-h*.38,w*.18,9,3,'#fff3c0');
+ rounded(-w*.44,h*.34,w*.2,8,2,'#ff304f');
+ rounded(w*.24,h*.34,w*.2,8,2,'#ff304f');
+ if(player){
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(-w/2+2,-h/2+2,w-4,h-4);
+  rounded(-w*.18,-h*.43,w*.36,7,3,'#fff');
+ }
+ ctx.restore();
+}
+function draw(){
+ let g=game,scene=scenes[g.scene],offset=g.shake?rand(-g.shake,g.shake):0;
+ ctx.save();ctx.translate(offset,0);
+ ctx.fillStyle=scene[2];ctx.fillRect(0,0,W,H);
+ // chão e acostamento
+ ctx.fillStyle='#343c46';ctx.fillRect(210,0,480,H);
+ ctx.fillStyle='#c7cbd0';ctx.fillRect(205,0,5,H);ctx.fillRect(690,0,5,H);
+ ctx.fillStyle='#252d38';ctx.fillRect(220,0,460,H);
+ // elementos de cenário
+ for(let y=-100+(g.sceneY%180);y<H+100;y+=180){
+  if(g.scene===0||g.scene===5){
+   ctx.fillStyle=g.scene===0?'#d4a65b':'#278e78';
+   ctx.beginPath();ctx.arc(100,y,rand(15,30),0,7);ctx.fill();
+   ctx.beginPath();ctx.arc(790,y+60,25,0,7);ctx.fill();
+  }else if(g.scene===1||g.scene===2){
+   ctx.fillStyle=g.scene===2?'#182c66':'#536779';
+   ctx.fillRect(35,y,110,95);ctx.fillRect(750,y+40,100,110);
+   for(let wx=45;wx<135;wx+=25)for(let wy=y+10;wy<y+85;wy+=25){ctx.fillStyle='#70c9ff';ctx.fillRect(wx,wy,10,12)}
+  }else if(g.scene===3){
+   ctx.fillStyle='#316c3d';ctx.fillRect(35,y,105,65);ctx.fillRect(755,y+30,100,65);
+   ctx.fillStyle='#d6b57d';ctx.fillRect(70,y+15,35,35);
+  }else{
+   ctx.fillStyle='#555e6b';ctx.fillRect(40,y,100,15);ctx.fillRect(755,y+30,100,15);
+  }
+ }
+ // faixas
+ ctx.strokeStyle='#d8e2ec';ctx.lineWidth=4;ctx.setLineDash([32,28]);
+ ctx.lineDashOffset=-(g.sceneY%60);
+ ctx.beginPath();ctx.moveTo(370,0);ctx.lineTo(370,H);ctx.moveTo(490,0);ctx.lineTo(490,H);ctx.stroke();ctx.setLineDash([]);
+ // carros
+ for(let c of g.cars)drawCar(c.x,c.y,c.color,false,c.type==='truck');
+ // partículas
+ for(let a of g.particles){ctx.globalAlpha=Math.max(0,a.life);ctx.fillStyle=a.color;ctx.beginPath();ctx.arc(a.x,a.y,rand(3,8),0,7);ctx.fill()}
+ ctx.globalAlpha=1;
+ // carro principal
+ drawCar(g.player.x,g.player.y,colors[selectedColor][1],true);
+ // nitro flames
+ if(keys['shift']||keys[' ']){
+  ctx.fillStyle='#25cfff';ctx.beginPath();ctx.moveTo(g.player.x-13,575);ctx.lineTo(g.player.x,rand(600,625));ctx.lineTo(g.player.x+13,575);ctx.fill();
+ }
+ ctx.restore();
+ // faixa superior do cenário
+ ctx.fillStyle='#fff';ctx.font='bold 15px Arial';ctx.fillText(scene[0].toUpperCase(),18,620);
+ ctx.font='bold 12px Arial';ctx.fillStyle='#aabbd0';ctx.fillText('FINAL DA ESTRADA: '+Math.max(0,Math.floor(g.finish-g.distance))+' m',18,638);
+ if(toastTimer>0){
+  ctx.fillStyle='#071324dd';ctx.fillRect(315,110,270,42);
+  ctx.fillStyle='#48d5ff';ctx.font='bold 18px Arial';ctx.textAlign='center';ctx.fillText(toastText,450,137);ctx.textAlign='left';
+ }
+}
+</script>
+</body>
+</html>
